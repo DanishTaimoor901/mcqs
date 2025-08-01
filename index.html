@@ -1,0 +1,512 @@
+c<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hidaya MCQS Test</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Jameel+Noori+Nastaleeq&display=swap');
+        body {
+            font-family: 'Jameel Noori Nastaleeq', serif;
+            background-color: #f3f4f6;
+        }
+        /* Custom styles for RTL and specific components */
+        .urdu-text {
+            direction: rtl;
+            text-align: right;
+        }
+        input[type="radio"] {
+            margin-left: 0.5rem;
+            margin-right: 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <!-- Main Container -->
+    <div id="app" class="w-full max-w-3xl bg-white rounded-xl shadow-2xl p-6 md:p-10 urdu-text transition-all duration-500">
+
+        <!-- Teacher's Test Creator Section -->
+        <div id="creator-section" class="space-y-6">
+            <h1 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-8">ہدایہ ایم سی کیوز ٹیسٹ</h1>
+
+            <!-- Test Duration Input -->
+            <div class="space-y-2">
+                <label for="duration-input" class="block text-lg font-medium text-gray-700">ٹیسٹ کا دورانیہ (منٹ میں)</label>
+                <input type="number" id="duration-input" class="w-full border-2 border-gray-300 rounded-lg p-3 text-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="مثال: 30" value="30">
+            </div>
+
+            <!-- Question Creation Area -->
+            <div id="questions-container" class="space-y-6 border-t-2 border-gray-200 pt-6 mt-6">
+                <!-- A single question template will be added here via JS -->
+            </div>
+
+            <!-- Buttons for Creator Section -->
+            <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+                <button id="add-question-btn" class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-transform duration-200 transform hover:scale-105">
+                    ایک اور سوال شامل کریں
+                </button>
+                <button id="generate-test-btn" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-transform duration-200 transform hover:scale-105">
+                    ٹیسٹ بنائیں
+                </button>
+            </div>
+        </div>
+
+        <!-- Student's Test Taker Section (initially hidden) -->
+        <div id="test-section" class="hidden space-y-8">
+            
+            <!-- Student Information Input (displayed first) -->
+            <div id="student-info-section" class="space-y-6">
+                <h2 class="text-3xl font-bold text-center text-gray-800">اپنی معلومات درج کریں</h2>
+                <div class="space-y-4">
+                    <label for="student-name-input" class="block text-lg font-medium text-gray-700">نام</label>
+                    <input type="text" id="student-name-input" class="w-full border-2 border-gray-300 rounded-lg p-3 text-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="اپنا نام لکھیں">
+                </div>
+                <div class="space-y-4">
+                    <label for="father-name-input" class="block text-lg font-medium text-gray-700">ولدیت</label>
+                    <input type="text" id="father-name-input" class="w-full border-2 border-gray-300 rounded-lg p-3 text-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="ولدیت لکھیں">
+                </div>
+                <div class="flex justify-center">
+                    <button id="start-quiz-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform duration-200 transform hover:scale-105">
+                        ٹیسٹ شروع کریں
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Questions and Timer (hidden until info is submitted) -->
+            <div id="quiz-and-timer-section" class="hidden">
+                <div class="flex flex-col items-center justify-between mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800">ہدایہ ایم سی کیوز ٹیسٹ</h2>
+                    <div id="timer" class="mt-4 text-2xl font-mono bg-gray-200 text-gray-800 py-2 px-4 rounded-full shadow-inner">
+                        00:00
+                    </div>
+                </div>
+                <div id="quiz-container" class="space-y-6">
+                    <!-- Questions will be dynamically added here -->
+                </div>
+                <div class="flex justify-center mt-8">
+                    <button id="submit-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform duration-200 transform hover:scale-105">
+                        ٹیسٹ مکمل کریں
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section (hidden by default) -->
+        <div id="results-section" class="hidden text-center space-y-6">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800">آپ کا نتیجہ</h2>
+            <div class="text-2xl font-semibold text-gray-700">
+                آپ کا اسکور: <span id="score-display" class="text-blue-600 font-extrabold text-4xl">0</span>
+            </div>
+            <div id="answers-review" class="space-y-4 text-right">
+                <!-- Review of questions and answers will be shown here -->
+            </div>
+            <div class="flex justify-center mt-8">
+                <button id="download-pdf-btn" class="bg-pink-600 hover:bg-pink-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform duration-200 transform hover:scale-105">
+                    PDF رزلٹ ڈاؤن لوڈ کریں
+                </button>
+            </div>
+        </div>
+
+        <!-- 5-Minute Reminder Modal -->
+        <div id="reminder-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-gray-900 bg-opacity-75 flex items-center justify-center transition-all duration-300">
+            <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-6 rounded-lg shadow-xl text-center space-y-4 max-w-sm urdu-text transition-transform duration-300 transform scale-95">
+                <p class="font-bold text-xl">⚠️ ٹیسٹ میں صرف 5 منٹ باقی ہیں!</p>
+                <p class="text-lg">جلدی کریں اور اپنا ٹیسٹ مکمل کریں۔</p>
+                <button id="hide-reminder-btn" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-full transition-transform duration-200 hover:scale-105">
+                    سمجھ گیا
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- html2pdf.js CDN for generating PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        // Global variables
+        let testData = [];
+        let durationMinutes = 30;
+        let timeLeft = 0;
+        let timerInterval;
+        let studentName = '';
+        let fatherName = '';
+
+        const creatorSection = document.getElementById('creator-section');
+        const testSection = document.getElementById('test-section');
+        const resultsSection = document.getElementById('results-section');
+        const questionsContainer = document.getElementById('questions-container');
+        const reminderModal = document.getElementById('reminder-modal');
+        const timerDisplay = document.getElementById('timer');
+        const quizContainer = document.getElementById('quiz-container');
+        const scoreDisplay = document.getElementById('score-display');
+        const answersReview = document.getElementById('answers-review');
+        const studentInfoSection = document.getElementById('student-info-section');
+        const quizAndTimerSection = document.getElementById('quiz-and-timer-section');
+
+        // Predefined set of MCQs
+        const predefinedQuestions = [
+            {
+                question: "مغرب کا ابتدائی وقت کب شروع ہوتا ہے؟",
+                options: ["جب شفق غائب ہو جائے", "جب سورج غروب ہو جائے", "جب عشاء کا وقت شروع ہو", "جب اذان ہو"],
+                correct: 1
+            },
+            {
+                question: "مغرب کا آخری وقت کس وقت تک ہوتا ہے؟",
+                options: ["آدھی رات تک", "فجر تک", "جب شفق غائب ہو جائے", "عشاء کی اذان تک"],
+                correct: 2
+            },
+            {
+                question: "امام ابو حنیفہؒ کے نزدیک شفق کس چیز کو کہتے ہیں؟",
+                options: ["سرخی", "سفیدی", "افق کی تاریکی", "روشنی"],
+                correct: 1
+            },
+            {
+                question: "امام شافعیؒ کے مطابق شفق کیا ہے؟",
+                options: ["افق کی تاریکی", "سفیدی", "سرخی", "سورج کی کرنیں"],
+                correct: 2
+            },
+            {
+                question: "امام ابو حنیفہؒ کے مطابق مغرب کا وقت کب ختم ہوتا ہے؟",
+                options: ["جب افق سیاہ ہو جائے", "جب اذان عشاء ہو", "جب سرخی غائب ہو", "جب نصف رات ہو"],
+                correct: 0
+            },
+            {
+                question: "عشاء کا ابتدائی وقت کب شروع ہوتا ہے؟",
+                options: ["سورج غروب ہونے کے بعد", "شفق غائب ہونے کے بعد", "مغرب کے بعد فوراً", "آدھی رات کے بعد"],
+                correct: 1
+            },
+            {
+                question: "عشاء کا آخری وقت کب ختم ہوتا ہے؟",
+                options: ["طلوعِ فجر سے پہلے", "آدھی رات تک", "تہجد کے وقت", "سورج نکلنے سے پہلے"],
+                correct: 0
+            },
+            {
+                question: "وتر کا وقت کب سے کب تک ہے؟",
+                options: ["فجر سے عشاء تک", "عشاء سے طلوع فجر تک", "مغرب سے عشاء تک", "نصف رات سے فجر تک"],
+                correct: 1
+            },
+            {
+                question: "امام ابو حنیفہؒ کے نزدیک وتر کا وقت کیا ہے؟",
+                options: ["تہجد کے بعد", "عشاء کے بعد مگر عشاء کے وقت میں", "مغرب کے ساتھ", "صرف آدھی رات کے بعد"],
+                correct: 1
+            },
+            {
+                question: "امام ابو حنیفہؒ کے نزدیک وتر کو کب ادا کیا جائے؟",
+                options: ["عشاء سے پہلے", "جب یاد آئے تو فوراً", "عشاء کے بعد ہی لیکن ترتیب سے", "تہجد کے وقت"],
+                correct: 2
+            }
+        ];
+        
+        // --- Teacher's Section Logic ---
+
+        // Function to create a new question input block and populate it
+        function createQuestionBlock(questionNumber, data = { question: '', options: ['', '', '', ''], correct: -1 }) {
+            const div = document.createElement('div');
+            div.className = 'question-block p-6 bg-gray-50 rounded-lg shadow-inner';
+            div.innerHTML = `
+                <h3 class="text-xl font-bold mb-4">سوال ${questionNumber}</h3>
+                <textarea class="w-full p-3 border-2 border-gray-300 rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4" rows="3" placeholder="یہاں سوال لکھیں...">${data.question}</textarea>
+                <div class="space-y-3">
+                    <!-- Options -->
+                    <div class="flex items-center">
+                        <input type="radio" name="correct-option-${questionNumber}" value="0" class="h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500" ${data.correct === 0 ? 'checked' : ''}>
+                        <input type="text" class="option-input w-full p-2 border-2 border-gray-300 rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="آپشن 1" value="${data.options[0]}">
+                    </div>
+                    <div class="flex items-center">
+                        <input type="radio" name="correct-option-${questionNumber}" value="1" class="h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500" ${data.correct === 1 ? 'checked' : ''}>
+                        <input type="text" class="option-input w-full p-2 border-2 border-gray-300 rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="آپشن 2" value="${data.options[1]}">
+                    </div>
+                    <div class="flex items-center">
+                        <input type="radio" name="correct-option-${questionNumber}" value="2" class="h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500" ${data.correct === 2 ? 'checked' : ''}>
+                        <input type="text" class="option-input w-full p-2 border-2 border-gray-300 rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="آپشن 3" value="${data.options[2]}">
+                    </div>
+                    <div class="flex items-center">
+                        <input type="radio" name="correct-option-${questionNumber}" value="3" class="h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500" ${data.correct === 3 ? 'checked' : ''}>
+                        <input type="text" class="option-input w-full p-2 border-2 border-gray-300 rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="آپشن 4" value="${data.options[3]}">
+                    </div>
+                </div>
+            `;
+            questionsContainer.appendChild(div);
+        }
+
+        // Function to render the questions in the creator section
+        function renderCreatorQuestions() {
+             questionsContainer.innerHTML = '';
+             predefinedQuestions.forEach((q, index) => {
+                 createQuestionBlock(index + 1, q);
+             });
+        }
+        
+        // Function to add a new blank question block
+        function addQuestion() {
+            const questionNumber = questionsContainer.children.length + 1;
+            createQuestionBlock(questionNumber);
+        }
+
+        // Function to handle the "Generate Test" button click
+        function generateTest() {
+            testData = [];
+            const questionBlocks = document.querySelectorAll('#questions-container .question-block');
+            let allFieldsFilled = true;
+
+            questionBlocks.forEach((block) => {
+                const questionText = block.querySelector('textarea').value.trim();
+                const optionInputs = block.querySelectorAll('.option-input');
+                const options = Array.from(optionInputs).map(input => input.value.trim());
+                const correctOptionIndex = block.querySelector(`input[name^="correct-option-"]:checked`);
+
+                if (!questionText || options.some(opt => !opt) || !correctOptionIndex) {
+                    allFieldsFilled = false;
+                }
+
+                testData.push({
+                    question: questionText,
+                    options: options,
+                    correct: parseInt(correctOptionIndex.value)
+                });
+            });
+
+            if (!allFieldsFilled) {
+                // Use a custom message box instead of alert()
+                showCustomMessage('تمام سوالات اور جوابات کے تمام فیلڈز کو بھرنا ضروری ہے۔', 'error');
+                return;
+            }
+
+            durationMinutes = parseInt(document.getElementById('duration-input').value);
+            if (isNaN(durationMinutes) || durationMinutes <= 0) {
+                 showCustomMessage('براہ کرم ٹیسٹ کا صحیح دورانیہ منٹوں میں داخل کریں۔', 'error');
+                return;
+            }
+
+            // Hide creator section and show test section
+            creatorSection.classList.add('hidden');
+            testSection.classList.remove('hidden');
+
+            // Now show the student info section, not the quiz
+            studentInfoSection.classList.remove('hidden');
+            quizAndTimerSection.classList.add('hidden');
+        }
+
+        // --- Student's Section Logic ---
+
+        // New function to handle student info submission and start the quiz
+        function startQuiz() {
+            const nameInput = document.getElementById('student-name-input').value.trim();
+            const fatherInput = document.getElementById('father-name-input').value.trim();
+
+            if (!nameInput || !fatherInput) {
+                showCustomMessage('براہ کرم اپنا نام اور ولدیت دونوں درج کریں۔', 'error');
+                return;
+            }
+
+            studentName = nameInput;
+            fatherName = fatherInput;
+
+            // Hide the info form and show the quiz and timer
+            studentInfoSection.classList.add('hidden');
+            quizAndTimerSection.classList.remove('hidden');
+            
+            // Start the test logic
+            renderQuizQuestions();
+            timeLeft = durationMinutes * 60;
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        // Function to update the timer display
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+            if (timeLeft <= 300 && timeLeft > 295) { // 5 minutes = 300 seconds
+                showReminder();
+            }
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                submitTest(true); // Auto-submit on timeout
+            }
+
+            timeLeft--;
+        }
+
+        // Function to render questions for the student
+        function renderQuizQuestions() {
+            quizContainer.innerHTML = ''; // Clear previous questions
+            testData.forEach((question, index) => {
+                const questionBlock = document.createElement('div');
+                questionBlock.className = 'quiz-block p-6 bg-gray-50 rounded-lg shadow-inner';
+                questionBlock.innerHTML = `
+                    <p class="text-xl font-bold mb-4">سوال ${index + 1}: ${question.question}</p>
+                    <div class="space-y-3">
+                        ${question.options.map((option, optIndex) => `
+                            <div class="flex items-center option-wrapper">
+                                <input type="radio" name="q-${index}" value="${optIndex}" class="h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500 cursor-pointer">
+                                <label class="ml-2 text-lg text-gray-800 flex-grow cursor-pointer">${option}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                quizContainer.appendChild(questionBlock);
+            });
+        }
+        
+        // Function to submit the test
+        function submitTest(isTimeout = false) {
+            clearInterval(timerInterval);
+            if (isTimeout) {
+                // Disable all radio buttons
+                const radioButtons = document.querySelectorAll('#quiz-container input[type="radio"]');
+                radioButtons.forEach(radio => radio.disabled = true);
+                 showCustomMessage('ٹیسٹ کا وقت ختم ہوگیا ہے اور آپ کے جوابات جمع کر دیے گئے ہیں۔', 'info');
+            }
+
+            let score = 0;
+            let results = [];
+
+            testData.forEach((question, index) => {
+                const selectedOption = document.querySelector(`input[name="q-${index}"]:checked`);
+                const userAnswer = selectedOption ? parseInt(selectedOption.value) : -1;
+                const isCorrect = userAnswer === question.correct;
+                if (isCorrect) {
+                    score++;
+                }
+
+                results.push({
+                    question: question.question,
+                    options: question.options,
+                    userAnswer: userAnswer,
+                    correctAnswer: question.correct,
+                    isCorrect: isCorrect
+                });
+            });
+
+            // Hide test section and show results section
+            testSection.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+
+            displayResults(score, results);
+        }
+
+        // Function to show the results
+        function displayResults(score, results) {
+            scoreDisplay.textContent = `${score} / ${testData.length}`;
+            answersReview.innerHTML = '';
+
+            results.forEach((result, index) => {
+                const resultBlock = document.createElement('div');
+                resultBlock.className = 'p-4 border rounded-lg shadow-sm';
+                resultBlock.innerHTML = `
+                    <h4 class="text-lg font-bold mb-2">سوال ${index + 1}: ${result.question}</h4>
+                    <ul class="list-disc list-inside space-y-1 text-gray-700">
+                        ${result.options.map((option, optIndex) => `
+                            <li class="${optIndex === result.correctAnswer ? 'font-bold text-green-600' : ''} ${optIndex === result.userAnswer && !result.isCorrect ? 'text-red-600' : ''}">
+                                ${option}
+                                ${optIndex === result.userAnswer && !result.isCorrect ? '<span class="text-red-600 font-bold"> (آپ کا جواب) ❌</span>' : ''}
+                                ${optIndex === result.correctAnswer ? '<span class="text-green-600 font-bold"> (صحیح جواب) ✅</span>' : ''}
+                            </li>
+                        `).join('')}
+                    </ul>
+                `;
+                answersReview.appendChild(resultBlock);
+            });
+        }
+        
+        // --- UI Helper Functions ---
+
+        // Show the 5-minute reminder modal
+        function showReminder() {
+            reminderModal.classList.remove('hidden');
+            reminderModal.querySelector('div').classList.remove('scale-95');
+            reminderModal.querySelector('div').classList.add('scale-100');
+        }
+
+        // Hide the 5-minute reminder modal
+        function hideReminder() {
+            reminderModal.querySelector('div').classList.remove('scale-100');
+            reminderModal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                reminderModal.classList.add('hidden');
+            }, 300);
+        }
+
+        // A custom message box to replace alert()
+        function showCustomMessage(message, type = 'info') {
+            const existingModal = document.getElementById('custom-message-modal');
+            if (existingModal) existingModal.remove();
+
+            const modal = document.createElement('div');
+            modal.id = 'custom-message-modal';
+            modal.className = `fixed inset-0 z-50 overflow-y-auto bg-gray-900 bg-opacity-75 flex items-center justify-center transition-all duration-300`;
+
+            let colorClasses = '';
+            let title = '';
+            if (type === 'error') {
+                colorClasses = 'bg-red-100 border-red-500 text-red-700';
+                title = 'خرابی';
+            } else if (type === 'info') {
+                colorClasses = 'bg-blue-100 border-blue-500 text-blue-700';
+                title = 'معلومات';
+            }
+
+            modal.innerHTML = `
+                <div class="${colorClasses} border-l-4 p-6 rounded-lg shadow-xl text-center space-y-4 max-w-sm urdu-text transition-transform duration-300 transform scale-95">
+                    <p class="font-bold text-xl">${title}</p>
+                    <p class="text-lg">${message}</p>
+                    <button onclick="document.getElementById('custom-message-modal').remove()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-full transition-transform duration-200 hover:scale-105">
+                        بند کریں
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            setTimeout(() => {
+                modal.querySelector('div').classList.remove('scale-95');
+                modal.querySelector('div').classList.add('scale-100');
+            }, 50);
+        }
+
+        // --- PDF Generation Logic using html2pdf.js ---
+        function downloadPdf() {
+            if (typeof window.html2pdf === 'undefined') {
+                console.error("html2pdf.js لائبریری لوڈ نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں یا یقینی بنائیں کہ آپ انٹرنیٹ سے منسلک ہیں۔");
+                return;
+            }
+
+            // Get the entire results section element
+            const element = document.getElementById('results-section');
+            
+            // Set the options for html2pdf
+            const options = {
+                filename: 'test-result.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'pt', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Use html2pdf to generate and download the PDF
+            html2pdf().from(element).set(options).save();
+        }
+
+        // Attach all event listeners after the DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCreatorQuestions();
+            document.getElementById('add-question-btn').addEventListener('click', addQuestion);
+            document.getElementById('generate-test-btn').addEventListener('click', generateTest);
+            document.getElementById('start-quiz-btn').addEventListener('click', startQuiz);
+            document.getElementById('submit-btn').addEventListener('click', submitTest);
+            document.getElementById('download-pdf-btn').addEventListener('click', downloadPdf);
+            
+            // The hide reminder button is inside a modal that is initially hidden, but the element itself exists
+            const hideReminderBtn = document.getElementById('hide-reminder-btn');
+            if(hideReminderBtn) {
+                hideReminderBtn.addEventListener('click', hideReminder);
+            }
+        });
+    </script>
+</body>
+</html>
